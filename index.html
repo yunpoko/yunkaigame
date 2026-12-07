@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>ゆんの伝説 第1章</title>
+
+<style>
+body{
+    margin:0;
+    background:#222;
+    color:white;
+    font-family:sans-serif;
+    text-align:center;
+}
+
+#game{
+    background:#66bb66;
+    display:block;
+    margin:auto;
+    border:4px solid white;
+}
+
+#ui{
+    padding:10px;
+}
+
+#controls{
+    margin-top:10px;
+}
+
+.btn{
+    width:70px;
+    height:70px;
+    font-size:30px;
+    margin:5px;
+    border:none;
+    border-radius:15px;
+}
+
+#battle{
+    display:none;
+    background:#111;
+    padding:20px;
+}
+
+.actionBtn{
+    font-size:20px;
+    padding:10px 20px;
+    margin:5px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>ゆんの伝説</h1>
+
+<div id="ui">
+Lv:<span id="lv">1</span>
+HP:<span id="hp">30</span>
+EXP:<span id="exp">0</span>
+G:<span id="gold">0</span>
+</div>
+
+<canvas id="game" width="320" height="320"></canvas>
+
+<div id="controls">
+
+<div>
+<button class="btn" onclick="move(0,-1)">↑</button>
+</div>
+
+<div>
+<button class="btn" onclick="move(-1,0)">←</button>
+<button class="btn" onclick="move(1,0)">→</button>
+</div>
+
+<div>
+<button class="btn" onclick="move(0,1)">↓</button>
+</div>
+
+</div>
+
+<div id="battle">
+
+<h2>敵が現れたゆ！</h2>
+
+<p id="enemyInfo"></p>
+
+<button class="actionBtn" onclick="attack()">
+たたかう
+</button>
+
+<button class="actionBtn" onclick="skill()">
+ゆん斬り
+</button>
+
+</div>
+
+<script>
+
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+let player = {
+    x:1,
+    y:1,
+    hp:30,
+    lv:1,
+    exp:0,
+    gold:0,
+    items:[]
+};
+
+let enemy = {
+    x:7,
+    y:7
+};
+
+let unche = {
+    x:3,
+    y:5,
+    joined:false
+};
+
+let chest = {
+    x:6,
+    y:2,
+    opened:false
+};
+
+let inn = {
+    x:2,
+    y:8
+};
+
+let battleMode=false;
+let enemyHP=20;
+
+let currentMap = 0;
+
+function draw(){
+
+    if(currentMap===0){
+
+    ctx.fillStyle="#66bb66";
+
+}else{
+
+    ctx.fillStyle="#226622";
+
+}
+
+ctx.fillRect(
+    0,
+    0,
+    320,
+    320
+);
+
+    for(let i=0;i<10;i++){
+        for(let j=0;j<10;j++){
+            ctx.strokeStyle="black";
+            ctx.strokeRect(i*32,j*32,32,32);
+        }
+    }
+
+if(!chest.opened){
+
+    ctx.fillStyle="yellow";
+
+    ctx.fillRect(
+        chest.x*32,
+        chest.y*32,
+        32,
+        32
+    );
+}
+
+ctx.fillStyle="brown";
+
+ctx.fillRect(
+    inn.x*32,
+    inn.y*32,
+    32,
+    32
+);
+
+    ctx.fillStyle="blue";
+    ctx.fillRect(player.x*32,player.y*32,32,32);
+
+    if(!battleMode){
+        ctx.fillStyle="red";
+        ctx.fillRect(enemy.x*32,enemy.y*32,32,32);
+}
+
+if(!unche.joined){
+
+    ctx.fillStyle="pink";
+
+    ctx.fillRect(
+        unche.x*32,
+        unche.y*32,
+        32,
+        32
+    );
+}
+
+if(currentMap===1){
+
+    ctx.fillStyle="darkgreen";
+
+    for(let i=0;i<6;i++){
+
+        ctx.fillRect(
+            i*50,
+            80,
+            20,
+            60
+        );
+
+    }
+}
+
+}
+
+function move(dx,dy){
+
+    if(battleMode) return;
+
+    player.x += dx;
+    player.y += dy;
+
+if(player.x===9){
+
+    currentMap = 1;
+
+    player.x = 0;
+
+    alert(
+      "モチミツの森へ入ったゆ！"
+    );
+}
+
+    if(player.x<0) player.x=0;
+    if(player.y<0) player.y=0;
+    if(player.x>9) player.x=9;
+    if(player.y>9) player.y=9;
+
+    if(player.x===enemy.x &&
+       player.y===enemy.y){
+
+       startBattle();
+    }
+
+if(
+player.x===chest.x &&
+player.y===chest.y &&
+!chest.opened
+){
+
+    chest.opened=true;
+
+    player.items.push(
+      "ゆんまんじゅう"
+    );
+
+    alert(
+      "ゆんまんじゅうを手に入れたゆ！"
+    );
+}
+
+if(
+player.x===inn.x &&
+player.y===inn.y
+){
+
+    if(player.gold>=20){
+
+        let stay=
+        confirm(
+          "20Gで泊まるゆ？"
+        );
+
+        if(stay){
+
+            player.gold-=20;
+
+            player.hp=
+              30+
+              (player.lv-1)*10;
+
+            alert(
+              "元気になったゆ！"
+            );
+
+            updateUI();
+        }
+
+    }else{
+
+        alert(
+          "お金が足りないゆ！"
+        );
+
+    }
+}
+
+if(
+player.x===unche.x &&
+player.y===unche.y &&
+!unche.joined
+){
+
+    unche.joined=true;
+
+    alert(
+      "ウンチェ姫が仲間になったゆ！"
+    );
+
+    player.hp += 20;
+
+    updateUI();
+}
+
+    draw();
+}
+
+function startBattle(){
+
+    battleMode=true;
+
+    enemyHP=
+      15+
+      Math.floor(Math.random()*10);
+
+    document.getElementById("battle").style.display="block";
+
+    document.getElementById("enemyInfo")
+      .innerText=
+      "ムンムンスライム HP:"+enemyHP;
+}
+
+function attack(){
+
+    let dmg=
+      4+
+      Math.floor(Math.random()*5);
+
+    enemyHP-=dmg;
+
+    updateEnemy();
+
+    if(enemyHP<=0){
+        victory();
+    }
+}
+
+function skill(){
+
+    let dmg=
+      10+
+      Math.floor(Math.random()*10);
+
+    enemyHP-=dmg;
+
+    updateEnemy();
+
+    if(enemyHP<=0){
+        victory();
+    }
+}
+
+function updateEnemy(){
+
+ document.getElementById("enemyInfo")
+ .innerText=
+ "ムンムンスライム HP:"+Math.max(enemyHP,0);
+}
+
+function victory(){
+
+    let gain=
+10+Math.floor(Math.random()*6);
+
+let goldGain=
+5+Math.floor(Math.random()*11);
+
+player.exp+=gain;
+player.gold+=goldGain;
+
+alert(
+"勝利ゆ！\nEXP+"+
+gain+
+"\nG+"+
+goldGain
+);
+
+    if(player.exp>=player.lv*20){
+
+        player.exp=0;
+        player.lv++;
+
+        player.hp+=10;
+
+        alert("レベルアップ！ Lv"+player.lv);
+    }
+
+    enemy.x=Math.floor(Math.random()*10);
+    enemy.y=Math.floor(Math.random()*10);
+
+    battleMode=false;
+
+    document.getElementById("battle").style.display="none";
+
+    updateUI();
+    saveGame();
+    draw();
+}
+
+function updateUI(){
+
+    document.getElementById("lv").innerText=
+      player.lv;
+
+    document.getElementById("hp").innerText=
+      player.hp;
+
+    document.getElementById("exp").innerText=
+      player.exp;
+
+    document.getElementById("gold").innerText=
+      player.gold;
+}
+
+function saveGame(){
+
+ localStorage.setItem(
+   "yunLegendSave",
+   JSON.stringify(player)
+ );
+}
+
+function loadGame(){
+
+ let save=
+ localStorage.getItem(
+   "yunLegendSave"
+ );
+
+ if(save){
+
+   player=
+   JSON.parse(save);
+
+   updateUI();
+ }
+}
+
+loadGame();
+draw();
+
+</script>
+
+</body>
+</html>
