@@ -188,9 +188,24 @@ ctx.fillRect(
     32
 );
 
-    ctx.fillStyle="blue";
-    ctx.fillRect(player.x*32,player.y*32,32,32);
+    ctx.fillStyle="black";
+ctx.fillRect(
+    player.x*32,
+    player.y*32,
+    32,
+    32
+);
 
+ctx.fillStyle="white";
+ctx.font="24px sans-serif";
+ctx.textAlign="center";
+ctx.textBaseline="middle";
+
+ctx.fillText(
+    "ゆ",
+    player.x*32+16,
+    player.y*32+16
+);
     if(!battleMode){
         ctx.fillStyle="red";
         ctx.fillRect(enemy.x*32,enemy.y*32,32,32);
@@ -345,39 +360,59 @@ function startBattle(){
 
 function attack(){
 
-    let dmg=
-      4+
-      Math.floor(Math.random()*5);
+    let dmg =
+      4 + Math.floor(Math.random()*5);
 
-    enemyHP-=dmg;
-
-    updateEnemy();
-
-    if(enemyHP<=0){
-        victory();
-    }
-}
-
-function skill(){
-
-    let dmg=
-      10+
-      Math.floor(Math.random()*10);
-
-    enemyHP-=dmg;
+    enemyHP -= dmg;
 
     updateEnemy();
 
-    if(enemyHP<=0){
+    if(enemyHP <= 0){
+
         victory();
+
+    }else{
+
+        enemyAttack();
+
     }
 }
 
 function updateEnemy(){
 
- document.getElementById("enemyInfo")
- .innerText=
- "ムンムンスライム HP:"+Math.max(enemyHP,0);
+    document.getElementById("enemyInfo")
+    .innerText =
+    "ムンムンスライム HP:" +
+    Math.max(enemyHP,0);
+}
+
+function enemyAttack(){
+
+    let dmg =
+      2 + Math.floor(Math.random()*4);
+
+    player.hp -= dmg;
+
+    if(player.hp < 0){
+        player.hp = 0;
+    }
+
+    alert(
+      "ムンムンスライムの攻撃！\n" +
+      dmg +
+      "ダメージ！"
+    );
+
+    updateUI();
+
+    if(player.hp <= 0){
+
+        alert(
+          "ゆんゆん丸は力尽きたゆ..."
+        );
+
+        location.reload();
+    }
 }
 
 function victory(){
